@@ -1,6 +1,6 @@
 import mujoco
 import numpy as np
-from equimanip.scene_gen import make_scene
+from torque_manip.scene_gen import make_scene
 
 
 def test_same_seed_same_scene():

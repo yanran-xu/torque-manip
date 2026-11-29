@@ -1,6 +1,6 @@
 import mujoco
 import numpy as np
-from equimanip.osc import OSC
+from torque_manip.osc import OSC
 
 def test_reaches_targets():
     m = mujoco.MjModel.from_xml_path("assets/franka_emika_panda/tabletop.xml")

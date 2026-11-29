@@ -6,7 +6,7 @@ import mujoco
 import mujoco.viewer
 import numpy as np
 
-from equimanip.osc import OSC
+from torque_manip.osc import OSC
 
 OPEN, CLOSED = 255, 0
 HOVER = np.array([0, 0, 0.15])

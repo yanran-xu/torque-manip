@@ -6,7 +6,7 @@ import mujoco
 import mujoco.viewer
 import numpy as np
 
-from equimanip.scene_gen import make_scene
+from torque_manip.scene_gen import make_scene
 
 seed = int(sys.argv[1]) if len(sys.argv) > 1 else 0
 m, info = make_scene(seed)

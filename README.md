@@ -1,6 +1,6 @@
-# equimanip
+# torque-manip
 
-A manipulation stack for a torque-controlled Franka Panda in MuJoCo, written from the torque level up: a hand-written operational space controller, constrained safe control, scripted-expert data collection, an imitation-learning policy, and success rates measured over 100 random scenes.
+A manipulation stack for a torque-controlled Franka Panda in MuJoCo, written from the torque level up: a hand-written operational space controller, QP whole-body control with torque and joint limits, a safety filter, scripted-expert data collection, an imitation-learning policy, and success rates measured over 100 random scenes.
 
 ![Scripted pick-and-place, 2x speed](docs/demo.gif)
 
@@ -14,9 +14,10 @@ Every layer is implemented in this repo rather than taken from a library, and ev
 | Null-space posture control | Dynamically consistent projection for the redundant 7th joint | Elbow swings 0.25 rad while the gripper drifts 0.03 mm; without the projection it drifts 2.1 mm | Done |
 | Scripted pick-and-place | Waypoint sequencing, target ramping, grasping | Cube placed on target to within 1 mm in xy | Done |
 | Random scene generation | Seeded randomization of shape, color, material, friction and obstacles | 20 seeds verified collision-free and stable | Done |
-| Scripted expert and evaluation | Expert on random scenes, headless evaluation harness | Success, collision and breakage rates over 100 seeds | Next |
-| Constrained control | QP-based OSC with torque limits, a CBF safety filter for obstacle avoidance, a grasp-force limit | Collision rate, glass breakage rate | Planned |
-| Imitation learning | Dataset of expert episodes, policy trained on it, outputs fed to the OSC | Policy success rate over 100 seeds | Planned |
+| QP whole-body control | The OSC rewritten as a QP over joint accelerations and torques; posture as a second task; torque and joint limits as constraints | Matches the OSC exactly when no limit is active; torques never exceed the limits | Next |
+| Scripted expert and evaluation | Expert on random scenes, headless evaluation harness | Success, collision and breakage rates over 100 seeds | Planned |
+| Safety constraints | CBF obstacle avoidance and a grasp-force limit, added to the QP | Collision rate, glass breakage rate | Planned |
+| Imitation learning | Dataset of expert episodes, policy trained on it, outputs fed to the controller | Policy success rate over 100 seeds | Planned |
 | Language-specified tasks | "Put the red glass block on the target" parsed into an object and a force limit | Success rate by instruction type | Planned |
 | Mobile base and whole-body control | Arm on a wheeled base, one controller for both | | Stretch |
 
@@ -29,23 +30,21 @@ task (target pose, later a language instruction)
 policy: scripted expert → learned policy     outputs a target pose and a gripper command
         │
         ▼
-safety filter (CBF / QP)                     keeps clear of obstacles, limits torque and grasp force
-        │
-        ▼
-operational space controller                 turns the pose target into 7 joint torques
+QP whole-body controller                     turns the pose target into 7 joint torques, while
+                                             respecting torque, joint, obstacle and grasp-force limits
         │
         ▼
 MuJoCo: Panda with torque motors, random tabletop scene
 ```
 
-The learned policy never outputs torques. It outputs pose targets, and the controller and safety filter below it stay the same whether the targets come from a script or a network.
+The learned policy never outputs torques. It outputs pose targets, and the controller below it stays the same whether the targets come from a script or a network. The operational space controller is the special case of the QP with one task and no limits active.
 
 ## Layout
 
 | Path | Contents |
 |---|---|
-| `equimanip/osc.py` | Operational space controller |
-| `equimanip/scene_gen.py` | Random scene generator: `make_scene(seed)` returns a compiled model and a description of what is in it |
+| `torque_manip/osc.py` | Operational space controller |
+| `torque_manip/scene_gen.py` | Random scene generator: `make_scene(seed)` returns a compiled model and a description of what is in it |
 | `scripts/01_gravity_comp.py` | Joint-space PD with gravity compensation |
 | `scripts/02_osc_reach.py` | Drag a target in the viewer and the gripper follows |
 | `scripts/03_pick_place.py` | Scripted pick-and-place |

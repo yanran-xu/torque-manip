@@ -219,10 +219,6 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Personal notes and plans, kept locally only
-private/
-todo.md
-teach/
 
 # macOS
 .DS_Store
