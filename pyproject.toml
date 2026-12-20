@@ -9,12 +9,12 @@ requires-python = ">=3.13"
 dependencies = [
     "mujoco==3.15.0",
     "numpy",
-    "osqp",
-    "scipy",
+    "proxsuite",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest"]
+experiments = ["matplotlib", "osqp", "quadprog", "scipy"]  # scripts 05 and 06
 
 [tool.setuptools]
 packages = ["torque_manip"]
