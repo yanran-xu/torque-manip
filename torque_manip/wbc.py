@@ -94,9 +94,12 @@ class QPWBC:
         e = pose_error(self.d, self.site, target_pos, target_quat)
         return self.kp * e - self.kd * (J @ self.d.qvel[self.arm_dofs])
 
-    def __call__(self, target_pos, target_quat):
+    def __call__(self, target_pos, target_quat, xdd_des=None):
+        """Torques for the 7 arm joints. xdd_des overrides the task PD (e.g. an impedance law)."""
         J, M, h, Jdqd = self._dynamics()
-        a = self._task_accel(target_pos, target_quat, J) - Jdqd
+        if xdd_des is None:
+            xdd_des = self._task_accel(target_pos, target_quat, J)
+        a = xdd_des - Jdqd
         q, qd = self.d.qpos[self.arm_qpos], self.d.qvel[self.arm_dofs]
         qdd_post = self.kp_null * (self.q_home - q) - self.kd_null * qd  # posture PD
         n = len(self.arm_dofs)
